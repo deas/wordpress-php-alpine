@@ -48,6 +48,13 @@ jobs:
   # ever points at it.
   build:
     runs-on: ${{ matrix.runner }}
+    # GHCR_TOKEN is meant to be an ENVIRONMENT secret of `release`, and that
+    # environment to deploy from `main` only. A dispatch from any other branch
+    # is then refused before a step runs, so a branch cannot edit this file and
+    # read the token. Naming the environment here is only half of it: the
+    # repository-level copy of the secret has to be deleted, or it still serves
+    # every branch.
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -176,6 +183,7 @@ jobs:
   merge:
     needs: build
     runs-on: ubuntu-latest
+    environment: release # same reason as in build: it logs in with GHCR_TOKEN
     steps:
       - uses: actions/checkout@v3
         with:
