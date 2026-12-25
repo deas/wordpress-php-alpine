@@ -11,11 +11,14 @@ LABEL vendor="Contentreich" \
 # C.UTF-8, not C: WordPress is UTF-8 throughout and the bare C locale is not.
 ENV LANG=C.UTF-8
 
-# CVE-2026-124747 (busybox wget, HIGH): the base image of 2026-12-17 still ships
-# busybox 1.38.0-r9, Alpine 3.25 has the fix from r12 on, and the release's CVE
-# scan stops on it. Only the three packages it names, so that everything else
-# stays what the base image was built with. Drop this once the base has r12.
-RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+# Bring the base's own packages up to what Alpine ships now. The base image is
+# rebuilt later than Alpine publishes a fix, and the release's CVE scan stops on
+# the gap. All packages, not named ones: the arches lag differently (on
+# 2026-12-25 busybox on both, CVE-2026-124747, and sqlite-libs on arm64 only,
+# CVE-2026-119586). It stays within the base's Alpine release.
+# CI caches this layer until the base image or this line changes. If the scan
+# stops on a package Alpine has already fixed, change the date: 2026-12-25.
+RUN apk upgrade --no-cache # 2026-12-25
 
 # TODO: GD with freetype only for outdated "Really Simple CAPTCHA" in doodle-junkie contact form
 #
