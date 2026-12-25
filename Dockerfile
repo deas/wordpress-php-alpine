@@ -11,6 +11,12 @@ LABEL vendor="Contentreich" \
 # C.UTF-8, not C: WordPress is UTF-8 throughout and the bare C locale is not.
 ENV LANG=C.UTF-8
 
+# CVE-2026-124747 (busybox wget, HIGH): the base image of 2026-12-17 still ships
+# busybox 1.38.0-r9, Alpine 3.25 has the fix from r12 on, and the release's CVE
+# scan stops on it. Only the three packages it names, so that everything else
+# stays what the base image was built with. Drop this once the base has r12.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 # TODO: GD with freetype only for outdated "Really Simple CAPTCHA" in doodle-junkie contact form
 #
 # NO edge/community repository any more. It used to be here as "a quick hack to
