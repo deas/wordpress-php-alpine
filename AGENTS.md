@@ -4,6 +4,19 @@
 
 A single container image (`ghcr.io/deas/wordpress`, `php:8.5-fpm-alpine` base) that runs WordPress under PHP-FPM. There is no application code here — WordPress itself is downloaded at container start. The repo is the _execution environment_: PHP extensions, `wp-cli`, ssmtp mail, xdebug, and a boot script that provisions/repairs a WordPress install from environment variables.
 
+## Handing work back
+
+An agent's work ends as a pushed `feature-*` branch cut from `main`; the
+operator opens the pull request against `main` and merges it. An agent never
+pushes `main` or a tag, never force-pushes a branch it did not create, and
+never merges. A GitHub ruleset keeps everyone but the owner off `main`.
+
+A pushed branch can carry any workflow, so nothing a branch can reach may
+publish the image. `GHCR_TOKEN` exists only in the `release` environment, which
+deploys from `main` alone, never as a repository secret; and the package gives
+this repository's Actions no write access, because every branch's
+`GITHUB_TOKEN` would get it too.
+
 ## Commands
 
 ```sh
@@ -112,7 +125,7 @@ picture. Nothing in either is in flight; this section is a pointer, not a status
     - This is also the only thing that ever tests **arm64** — each leg tests on its own native runner. `cve-scan.yml` still scans amd64 only.
     - `fail-fast: false` means a green leg still pushes its digest when its sibling goes red. Those blobs are untagged and unreferenced; `merge` is skipped, so nothing points at them.
     - It was not always so. `release.yml` and `test.yml` used to trigger on the same push and run *concurrently*, so a release published regardless of the result — which is how `8.5.16-fpm-alpine` and `latest` shipped from the merge that claimed "NOT released".
-  - **Both jobs name the `release` environment**, because both log in with `GHCR_TOKEN`. The token is meant to be a secret of that environment, with `main` as its only deployment branch, so that a `workflow_dispatch` from another branch is refused and cannot read it. That holds only once the environment has the secret **and** the repository-level `GHCR_TOKEN` is deleted; until then the repository secret still serves a dispatch from any branch. Check in Settings → Environments and Settings → Secrets, not here.
+  - **Both jobs name the `release` environment**, because both log in with `GHCR_TOKEN`. The token is a secret of that environment, with `main` as its only deployment branch, so a `workflow_dispatch` from another branch is refused and cannot read it. A repository-level `GHCR_TOKEN` would undo that: it would serve a dispatch from any branch. Check in Settings → Environments and Settings → Secrets, not here.
   - GHA layer cache is scoped per platform (`scope=linux-amd64` / `scope=linux-arm64`); the legs never share a cache.
   - `merge` checks out with `fetch-depth: 0` because the version comes from `git rev-list --count HEAD`.
   - Not runnable under `act`: the native arm runner label, artifact v4 round-trip, and `type=gha` cache all depend on GitHub-side services. Local builds go through `make docker-build`, not `act` (`act-build` is a `false` stub).
