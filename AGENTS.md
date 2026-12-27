@@ -1,5 +1,21 @@
 # AGENTS.md
 
+## Retired
+
+The image moved on 2026-12-27. It is built and released in
+[automationisgoinggreat/0c1](https://github.com/automationisgoinggreat/0c1),
+folder `images/wordpress`, and published as
+`ghcr.io/automationisgoinggreat/wordpress`. Work on the image goes there.
+
+This repository takes no further changes. `ghcr.io/deas/wordpress` is frozen.
+The weekly scan of the published image, `cve-scan.yml`, is removed, so that it
+does not go red on an image nobody will fix. The rest of this file describes
+the repository as it was at its last release; where it speaks of
+`cve-scan.yml`, that workflow no longer exists.
+
+Do not touch a file that `release.yml` names in its `paths:`, the `Dockerfile`
+included: a push of one to `main` publishes a new `latest`.
+
 ## What this is
 
 A single container image (`ghcr.io/deas/wordpress`, `php:8.5-fpm-alpine` base) that runs WordPress under PHP-FPM. There is no application code here — WordPress itself is downloaded at container start. The repo is the _execution environment_: PHP extensions, `wp-cli`, ssmtp mail, xdebug, and a boot script that provisions/repairs a WordPress install from environment variables.

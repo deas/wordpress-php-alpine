@@ -1,3 +1,12 @@
+> **This image has moved.** It is now built and released in
+> [automationisgoinggreat/0c1](https://github.com/automationisgoinggreat/0c1),
+> from the folder `images/wordpress`, and published as
+> `ghcr.io/automationisgoinggreat/wordpress`.
+>
+> `ghcr.io/deas/wordpress` is frozen: it gets no further release, and it is no
+> longer scanned for vulnerabilities. Do not start anything new on it. This
+> repository takes no further changes.
+
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
 <a name="readme-top"></a>
 
